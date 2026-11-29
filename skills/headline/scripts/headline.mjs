@@ -132,7 +132,7 @@ function checkSummary(summary, cfg, out) {
 }
 
 const FORMAT_RULES = [
-  ['html', 'contains HTML', /<[^>]*>|[<>]|&(?:[a-z]+|#\d+);/i],
+  ['html', 'contains HTML', /<\/?[a-z][^>]*>|&(?:[a-z]+|#\d+);/i],
   ['markdown', 'contains Markdown', /\*\*|__|\x60|\[[^\]]*\]\([^)]*\)/],
   ['line-break', 'contains a line break', /[\r\n]/],
   ['dash', 'contains an em or en dash', /[\u2013\u2014]/],

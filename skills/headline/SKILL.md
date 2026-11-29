@@ -19,7 +19,12 @@ Read the whole article, and the brief if the run has one. Then read the taste lo
 node scripts/cli.mjs history --limit 30
 ```
 
-Done when you can write two sentences: what the reader has or knows at the end of the article, and who that reader is. Compare the first sentence against the article's final section. Articles often end somewhere other than where they began, and the title has to cover where it ends.
+Then write two things and show them to the user:
+
+- **The point**: one or two sentences saying what the article is about, in the article's own terms. Compare it against the final section. Articles often end somewhere other than where they began, and the point has to cover where it ends.
+- **The elements**: the three to six concrete things the article turns on, such as a name, an event, a quoted line or a figure, each in the author's wording.
+
+Done when the user has confirmed or corrected both. Every candidate is built from them, so a wrong point makes every candidate wrong.
 
 ### 2. Draft
 
@@ -35,7 +40,9 @@ Each title takes a different **angle**. Use at least five of these, and label ea
 - **Number**: the figure from the article that carries the story.
 - **Ending**: what the article arrives at in its last section.
 
-Keep the article's current title and summary in the list, marked as current.
+Every candidate states the point and carries as many of the elements as it can hold. Build candidates out of the author's own phrases and keep the article's register: a first-person account with jokes gets a title that sounds like its author.
+
+Keep the article's current title and summary in the list, marked as current. When the author wrote the current title, also include a version of it with the smallest repair it needs, such as adding the name of the thing it is about.
 
 The taste log outranks the craft rules below wherever they disagree. Write toward the picked and liked entries, and away from the rejected ones and their stated reasons.
 
@@ -79,12 +86,12 @@ These hold for every article type.
 
 **Title**
 
+- Carry the point and the elements first. The rules below rank under that.
 - Deliver what it promises. Every count, fix, test and verdict in the title is in the article.
-- Subject in the first three words: the tool, the error or the task the reader has in hand.
+- Name the thing the article is about: the tool, the game, the error or the task.
 - Stands alone. A reader who sees only the title knows what the thing is and what they get.
-- Concrete nouns and active verbs, in plain words the reader would type.
-- One idea, with plain punctuation.
-- 45 to 55 characters is the target. Go longer when each extra word carries a fact.
+- Concrete nouns and active verbs, in the author's words.
+- Length follows content. Search results show roughly the first 45 to 55 characters, so put the name and the strongest element there when the wording allows, and tell the user where a long title gets cut.
 - Capitalize the way the site's most recent articles do.
 - A year belongs only in an article that is dated by design, such as a price comparison.
 - Use numerals for numbers.

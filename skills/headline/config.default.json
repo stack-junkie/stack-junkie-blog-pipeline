@@ -14,7 +14,11 @@
     "pixelFontSize": 20,
     "fillerOpeners": ["introducing", "understanding", "ultimate", "overview", "about"]
   },
+  "library": {
+    "duplicateJaccardWarn": 0.8
+  },
   "summary": {
+    "titleOverlapMax": 0.5,
     "warnMinChars": 70,
     "infoMaxChars": 120,
     "warnMaxChars": 160,
@@ -29,6 +33,8 @@
     "siteSuffix": "House value. The 15 character suffix is the site assumption stated at the top of docs/research/rendering/2026-11-28-title-summary-rendering.md.",
     "siteName": "House value. Same site assumption as siteSuffix.",
     "runsDir": "House value. Resolved against the repository root unless absolute. Runs hold unpublished drafts and are ignored by git.",
+    "library.duplicateJaccardWarn": "House threshold. Content word Jaccard similarity at or above this value, against an existing title or summary, warns. Exact matches fail regardless.",
+    "summary.titleOverlapMax": "Rests on docs/research/summaries/2026-11-28-summaries-and-machine-tells.md (title and summary overlap row, standards A6.1 to A6.3): more than half of the title's content words in the summary warns.",
     "title.infoChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C1 (a 60 character title tag, report) minus the 15 character suffix. Applies to the title without the suffix.",
     "title.warnChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C1 (a 70 character title tag, warn; sections 1.12 and 1.13) minus the 15 character suffix. Applies to the title without the suffix.",
     "title.schemaMaxChars": "House threshold: the content schema limit for a title.",

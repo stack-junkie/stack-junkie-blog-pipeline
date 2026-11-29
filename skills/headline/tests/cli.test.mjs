@@ -121,3 +121,42 @@ test('runs/ is ignored by git', () => {
   const r = spawnSync('git', ['check-ignore', 'runs/x'], { cwd: root, encoding: 'utf8' });
   assert.equal(r.status, 0);
 });
+
+const FIXTURES = path.join(path.dirname(CLI), '..', 'tests', 'fixtures');
+
+test('check with --article, --library and --slug reports a number the article lacks and skips the article itself', () => {
+  const candidate = [
+    {
+      title: 'Fix 7 Common OpenClaw BlueBubbles Errors (Proven Solutions)',
+      summary: 'BlueBubbles drops the OpenClaw connection for known reasons, each with a one-command fix.',
+    },
+  ];
+  const r = run(
+    [
+      'check',
+      '--json',
+      '--year',
+      '2026',
+      '--article',
+      path.join(FIXTURES, 'bluebubbles-errors.mdx'),
+      '--library',
+      FIXTURES,
+      '--slug',
+      'bluebubbles-errors',
+    ],
+    JSON.stringify(candidate),
+  );
+  assert.equal(r.status, 0);
+  const findings = JSON.parse(r.out).candidates[0].findings;
+  const numbers = findings.find((f) => f.check === 'claims.numbers');
+  assert.equal(numbers.severity, 'warn');
+  assert.match(numbers.value, /7/);
+  assert.equal(findings.find((f) => f.check === 'library.duplicate-title'), undefined);
+  assert.ok(findings.find((f) => f.check === 'library.nearest-title'));
+});
+
+test('check exits 2 when the article file or library directory cannot be read', () => {
+  const input = JSON.stringify([{ title: 'Anything at all' }]);
+  assert.equal(run(['check', '--article', path.join(FIXTURES, 'missing.mdx')], input).status, 2);
+  assert.equal(run(['check', '--library', path.join(FIXTURES, 'missing-dir')], input).status, 2);
+});

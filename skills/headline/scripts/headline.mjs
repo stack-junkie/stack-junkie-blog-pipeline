@@ -1,7 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkLibrary, checkNumbers, checkOverlap } from './context.mjs';
 import { lintField, loadPatterns } from './patterns.mjs';
+
+export { parseFrontmatter, readLibrary } from './library.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)).split(path.sep).join('/');
 export const DEFAULT_CONFIG_PATH = path.posix.join(HERE, '..', 'config.default.json');
@@ -158,11 +161,15 @@ function checkShared(field, text, limit, out) {
  * @param {object} [options]
  * @param {object} [options.config]  configuration overrides, merged over the shipped defaults
  * @param {number} [options.year]    current year (injectable for tests)
+ * @param {string} [options.articleText]  article body (a leading YAML frontmatter block is ignored); enables the number check
+ * @param {Array<{slug: string, title: string, summary: string, draft?: boolean}>} [options.library]  existing articles; enables the duplicate checks
+ * @param {string} [options.excludeSlug]  slug of the article being checked, left out of the library comparison
  * @param {string} [options.runDir]  run folder; when given, candidates, report and log are written to its headline/ subfolder
  * @returns {{year: number, candidates: Array, totals: object, hasFailure: boolean}}
  */
 export function check(candidates, options = {}) {
   validateCandidates(candidates);
+  validateContext(options);
   const cfg = loadConfig(options.config);
   const year = options.year ?? new Date().getFullYear();
   const tiers = loadPatterns(cfg.patterns);
@@ -179,6 +186,15 @@ export function check(candidates, options = {}) {
       checkShared('summary', candidate.summary, cfg.summary.schemaMaxChars, findings);
       findings.push(...lintField('summary', candidate.summary, tiers, finding));
     }
+    if (typeof options.articleText === 'string') {
+      findings.push(...checkNumbers(candidate, options.articleText, finding));
+    }
+    if (Array.isArray(options.library)) {
+      findings.push(
+        ...checkLibrary(candidate, options.library, options.excludeSlug, cfg.library.duplicateJaccardWarn, finding),
+      );
+    }
+    findings.push(...checkOverlap(candidate, cfg.summary.titleOverlapMax, finding));
     return { index, ...candidate, measures, findings };
   });
   const totals = { info: 0, warn: 0, fail: 0 };
@@ -314,4 +330,19 @@ function validateCandidates(candidates) {
     }
     if (!('title' in c) && !('summary' in c)) throw new InputError(`Candidate ${i} needs a title, a summary or both`);
   });
+}
+
+function validateContext(options) {
+  if (options.articleText !== undefined && typeof options.articleText !== 'string') {
+    throw new InputError('Option "articleText" must be a string');
+  }
+  if (options.excludeSlug !== undefined && typeof options.excludeSlug !== 'string') {
+    throw new InputError('Option "excludeSlug" must be a string');
+  }
+  if (options.library !== undefined) {
+    if (!Array.isArray(options.library)) throw new InputError('Option "library" must be an array');
+    options.library.forEach((e, i) => {
+      if (!isPlainObject(e) || typeof e.slug !== 'string') throw new InputError(`Library entry ${i} needs a slug`);
+    });
+  }
 }

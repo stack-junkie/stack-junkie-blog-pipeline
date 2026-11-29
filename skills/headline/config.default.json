@@ -2,6 +2,11 @@
   "siteSuffix": " | Stack Junkie",
   "siteName": "Stack Junkie",
   "runsDir": "runs",
+  "patterns": {
+    "measured": "skills/headline/patterns/measured.json",
+    "house": "skills/headline/patterns/house.json",
+    "count-only": "skills/headline/patterns/count-only.json"
+  },
   "title": {
     "infoChars": 45,
     "warnChars": 55,
@@ -9,7 +14,11 @@
     "pixelFontSize": 20,
     "fillerOpeners": ["introducing", "understanding", "ultimate", "overview", "about"]
   },
+  "library": {
+    "duplicateJaccardWarn": 0.8
+  },
   "summary": {
+    "titleOverlapMax": 0.5,
     "warnMinChars": 70,
     "infoMaxChars": 120,
     "warnMaxChars": 160,
@@ -18,9 +27,14 @@
     "openerPattern": "^(this (article|guide|post|tutorial)\\b|in this (article|guide|post|tutorial)\\b|learn (how|about)\\b|discover\\b)"
   },
   "notes": {
+    "patterns.measured": "House value. Path to the measured pattern list (warn tier), seeded from the pattern table in docs/research/summaries/2026-11-28-summaries-and-machine-tells.md. Relative paths resolve against the repository root; absolute paths may point outside the repository.",
+    "patterns.house": "House value. Path to the house pattern list (warn tier). Ships empty; entries come from the maintainer's own taste.",
+    "patterns.count-only": "House value. Path to the count-only pattern list (info tier): catalog, opinion and high false positive rows of the same research table.",
     "siteSuffix": "House value. The 15 character suffix is the site assumption stated at the top of docs/research/rendering/2026-11-28-title-summary-rendering.md.",
     "siteName": "House value. Same site assumption as siteSuffix.",
     "runsDir": "House value. Resolved against the repository root unless absolute. Runs hold unpublished drafts and are ignored by git.",
+    "library.duplicateJaccardWarn": "House threshold. Content word Jaccard similarity at or above this value, against an existing title or summary, warns. Exact matches fail regardless.",
+    "summary.titleOverlapMax": "Rests on docs/research/summaries/2026-11-28-summaries-and-machine-tells.md (title and summary overlap row, standards A6.1 to A6.3): more than half of the title's content words in the summary warns.",
     "title.infoChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C1 (a 60 character title tag, report) minus the 15 character suffix. Applies to the title without the suffix.",
     "title.warnChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C1 (a 70 character title tag, warn; sections 1.12 and 1.13) minus the 15 character suffix. Applies to the title without the suffix.",
     "title.schemaMaxChars": "House threshold: the content schema limit for a title.",

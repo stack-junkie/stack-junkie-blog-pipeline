@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { check, findRun, formatReport, InputError, newRun } from './headline.mjs';
+import { check, findRun, formatReport, InputError, newRun, readLibrary } from './headline.mjs';
 
 const USAGE = `Usage:
   cli.mjs check [file] [--json] [--year N] [--run ID] [--config FILE]
+            [--article FILE] [--library DIR] [--slug SLUG]
       Check title and summary candidates (JSON array) from a file, or standard input when no file is given.
+      --article checks numbers against the article body, --library compares against the .mdx files in a directory,
+      --slug leaves that article out of the comparison.
   cli.mjs new-run <slug> [--config FILE]
       Create runs/YYYYMMDD-HHMMSS-<slug> and print its id.
 `;
@@ -24,6 +27,22 @@ function readJson(source, label) {
   }
 }
 
+function readText(file, label) {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch (error) {
+    throw new InputError(`Cannot read ${label}: ${error.message}`);
+  }
+}
+
+function loadLibrary(dir) {
+  try {
+    return readLibrary(dir);
+  } catch (error) {
+    throw new InputError(`Cannot read library directory ${dir}: ${error.message}`);
+  }
+}
+
 function main(argv) {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -33,6 +52,9 @@ function main(argv) {
       year: { type: 'string' },
       run: { type: 'string' },
       config: { type: 'string' },
+      article: { type: 'string' },
+      library: { type: 'string' },
+      slug: { type: 'string' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -56,7 +78,9 @@ function main(argv) {
     }
     const candidates = arg && arg !== '-' ? readJson(arg, `Candidates file ${arg}`) : readJson(0, 'Standard input');
     const runDir = values.run ? findRun(values.run, { config }) : undefined;
-    const report = check(candidates, { config, year, runDir });
+    const articleText = values.article ? readText(values.article, `Article file ${values.article}`) : undefined;
+    const library = values.library ? loadLibrary(values.library) : undefined;
+    const report = check(candidates, { config, year, runDir, articleText, library, excludeSlug: values.slug });
     process.stdout.write(values.json ? `${JSON.stringify(report, null, 2)}\n` : formatReport(report));
     return report.hasFailure ? 1 : 0;
   }

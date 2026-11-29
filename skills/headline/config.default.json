@@ -2,6 +2,11 @@
   "siteSuffix": " | Stack Junkie",
   "siteName": "Stack Junkie",
   "runsDir": "runs",
+  "patterns": {
+    "measured": "skills/headline/patterns/measured.json",
+    "house": "skills/headline/patterns/house.json",
+    "count-only": "skills/headline/patterns/count-only.json"
+  },
   "title": {
     "infoChars": 45,
     "warnChars": 55,
@@ -18,6 +23,9 @@
     "openerPattern": "^(this (article|guide|post|tutorial)\\b|in this (article|guide|post|tutorial)\\b|learn (how|about)\\b|discover\\b)"
   },
   "notes": {
+    "patterns.measured": "House value. Path to the measured pattern list (warn tier), seeded from the pattern table in docs/research/summaries/2026-11-28-summaries-and-machine-tells.md. Relative paths resolve against the repository root; absolute paths may point outside the repository.",
+    "patterns.house": "House value. Path to the house pattern list (warn tier). Ships empty; entries come from the maintainer's own taste.",
+    "patterns.count-only": "House value. Path to the count-only pattern list (info tier): catalog, opinion and high false positive rows of the same research table.",
     "siteSuffix": "House value. The 15 character suffix is the site assumption stated at the top of docs/research/rendering/2026-11-28-title-summary-rendering.md.",
     "siteName": "House value. Same site assumption as siteSuffix.",
     "runsDir": "House value. Resolved against the repository root unless absolute. Runs hold unpublished drafts and are ignored by git.",

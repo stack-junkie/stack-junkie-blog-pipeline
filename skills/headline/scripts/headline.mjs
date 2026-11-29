@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lintField, loadPatterns } from './patterns.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)).split(path.sep).join('/');
 export const DEFAULT_CONFIG_PATH = path.posix.join(HERE, '..', 'config.default.json');
@@ -164,16 +165,19 @@ export function check(candidates, options = {}) {
   validateCandidates(candidates);
   const cfg = loadConfig(options.config);
   const year = options.year ?? new Date().getFullYear();
+  const tiers = loadPatterns(cfg.patterns);
   const results = candidates.map((candidate, index) => {
     const findings = [];
     const measures = {};
     if (typeof candidate.title === 'string') {
       measures.title = checkTitle(candidate.title, cfg, { year }, findings);
       checkShared('title', candidate.title, cfg.title.schemaMaxChars, findings);
+      findings.push(...lintField('title', candidate.title, tiers, finding));
     }
     if (typeof candidate.summary === 'string') {
       measures.summary = checkSummary(candidate.summary, cfg, findings);
       checkShared('summary', candidate.summary, cfg.summary.schemaMaxChars, findings);
+      findings.push(...lintField('summary', candidate.summary, tiers, finding));
     }
     return { index, ...candidate, measures, findings };
   });

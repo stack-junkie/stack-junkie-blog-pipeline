@@ -1,0 +1,14 @@
+[
+  {
+    "label": "measured LLM vocabulary",
+    "pattern": "\\b(delv(e|es|ed|ing)|showcas(e|es|ed|ing)|underscor(e|es|ed|ing)|intricate(ly)?|pivotal|meticulous(ly)?|commendable|innovative(ly)?)\\b",
+    "appliesTo": "both",
+    "note": "Measured (B8.1, B8.2, B8.3) in docs/research/summaries/2026-11-28-summaries-and-machine-tells.md, pattern list row \"Measured LLM vocabulary\". False positives: showcase as a proper noun, underscore the character, intricate used literally."
+  },
+  {
+    "label": "crucial",
+    "pattern": "\\bcrucial\\b",
+    "appliesTo": "both",
+    "note": "Measured for crucial (B8.1 gap 0.037) in docs/research/summaries/2026-11-28-summaries-and-machine-tells.md, pattern list row \"Weak vocabulary, review only\". False positive: a plain sentence."
+  }
+]

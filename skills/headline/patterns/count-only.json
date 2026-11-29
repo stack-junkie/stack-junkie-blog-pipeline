@@ -1,0 +1,86 @@
+[
+  {
+    "label": "catalog AI vocabulary",
+    "pattern": "\\b(tapestry|vibrant|testament|realm|seamless(ly)?|elevate|foster(s|ed|ing)?|harness(es|ed|ing)?|leverag(e|es|ed|ing)|unlock(s|ed|ing)?|navigat(e|es|ed|ing) the)\\b",
+    "appliesTo": "both",
+    "note": "Catalog (B10), row \"Catalog AI vocabulary\". False positives: navigate in UI titles, unlock a bootloader, harness as hardware."
+  },
+  {
+    "label": "weak vocabulary",
+    "pattern": "\\b(robust|landscape|comprehensive|additionally|moreover|furthermore)\\b",
+    "appliesTo": "both",
+    "note": "Catalog or opinion, row \"Weak vocabulary, review only\" (crucial is in the measured list). Expect many hits; use as a count."
+  },
+  {
+    "label": "deep dive",
+    "pattern": "\\bdeep[- ]dive\\b",
+    "appliesTo": "both",
+    "note": "Catalog (B10), row \"Deep dive\"."
+  },
+  {
+    "label": "negative parallelism (not just but)",
+    "pattern": "\\bnot (just|only|merely|simply)\\b[^.;]{0,80}\\bbut\\b",
+    "appliesTo": "summary",
+    "note": "Catalog (B10), row \"Negative parallelism\", first expression. Applies to the summary; the row also allows a title over 5 words, which this list does not do. Genuine contrasts match."
+  },
+  {
+    "label": "negative parallelism (it is, it is)",
+    "pattern": "\\b(it['’]?s|it is|this is|isn['’]?t|is not)\\b[^.;]{1,50}[,;] ?(it['’]?s|it is|but)\\b",
+    "appliesTo": "summary",
+    "note": "Catalog (B10), row \"Negative parallelism\", second expression. Moderate false positives."
+  },
+  {
+    "label": "trailing -ing analysis clause",
+    "pattern": ",\\s+(highlighting|underscoring|emphasi[sz]ing|showcasing|reflecting|fostering|enabling|ensuring|allowing|making it)\\b",
+    "appliesTo": "summary",
+    "note": "Measured in general form (B8.4), catalog for the verbs, row \"Trailing -ing analysis clause\". Kept count-only because ensuring and enabling often carry real meaning."
+  },
+  {
+    "label": "significance puffery",
+    "pattern": "\\b(serves as|stands as|is a testament|plays an? (crucial|pivotal|key|vital) role|ever[- ]evolving|evolving landscape|game[- ]chang(er|ing)|in today['’]?s|in the world of|in the realm of)\\b",
+    "appliesTo": "both",
+    "note": "Catalog (B10), row \"Significance puffery\". serves as is common in architecture descriptions."
+  },
+  {
+    "label": "colon subtitle",
+    "pattern": "^[^:]{3,}:\\s+\\S",
+    "appliesTo": "title",
+    "note": "Measured tendency in generated titles in one domain (B8.5), opinion for blog titles, row \"Colon subtitle in title\". High false positives (error strings, product prefixes)."
+  },
+  {
+    "label": "guide frame",
+    "pattern": "\\b(the )?(ultimate|complete|comprehensive|definitive|essential|beginner['’]?s) (guide|handbook)\\b",
+    "appliesTo": "title",
+    "note": "Opinion, row \"Guide-frame titles\". High false positives."
+  },
+  {
+    "label": "everything you need to know",
+    "pattern": "\\b((everything|all|what) (you|one) (need|needs|should know)( to know)?|what you need to know)\\b",
+    "appliesTo": "both",
+    "note": "Opinion, row \"Everything you need to know frames\"."
+  },
+  {
+    "label": "here is why frame",
+    "pattern": "\\b(here['’]?s (why|how|what)|this is why|let['’]?s (dive|explore|break))\\b",
+    "appliesTo": "both",
+    "note": "Opinion, row \"Here's why frames\". here's how is common in how-to titles."
+  },
+  {
+    "label": "explained and similar title words",
+    "pattern": "\\b(demystif(y|ied|ying)|unlocking|mastering|dive into|diving into|explained)\\b",
+    "appliesTo": "title",
+    "note": "Opinion, row \"Explained, demystified, unlocking, mastering, dive into\". Very high false positives for explained; informational only."
+  },
+  {
+    "label": "hedging adverb or intensifier",
+    "pattern": "\\b(actually|really|truly|genuinely|incredibly|remarkably|effortlessly|simply|just)\\b",
+    "appliesTo": "both",
+    "note": "Opinion, row \"Hedging adverbs and intensifiers\". Very high false positives for just and simply."
+  },
+  {
+    "label": "triad list",
+    "pattern": "\\b[\\w-]+, [\\w-]+,? (and|or) [\\w-]+\\b",
+    "appliesTo": "summary",
+    "note": "Catalog (rule of three), row \"Triad lists\". Very high false positives; count only."
+  }
+]

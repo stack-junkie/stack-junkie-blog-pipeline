@@ -55,9 +55,7 @@ test('appliesTo limits an entry to its field', () => {
   assert.ok(all(list, 'lint.count-only').every((f) => !/triad/i.test(f.message) || /summary/.test(f.value)));
 });
 
-test('the house list ships empty and pattern files are read from configured paths', () => {
-  const shipped = JSON.parse(fs.readFileSync(new URL('../patterns/house.json', import.meta.url), 'utf8'));
-  assert.deepEqual(shipped, []);
+test('pattern files are read from configured paths', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'headline-pat-'));
   const file = path.join(dir, 'house.json');
   fs.writeFileSync(file, JSON.stringify([{ label: 'no flux', pattern: '\\bflux\\b', appliesTo: 'both', note: 'test' }]));

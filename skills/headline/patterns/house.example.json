@@ -1,0 +1,14 @@
+[
+  {
+    "label": "proven solutions",
+    "pattern": "\bproven solutions\b",
+    "appliesTo": "both",
+    "note": "Stock phrase. Added with: ban \"proven solutions\""
+  },
+  {
+    "label": "game changer",
+    "pattern": "\bgame[- ]chang(er|ing)\b",
+    "appliesTo": "title",
+    "note": "Added with: ban \"game[- ]chang(er|ing)\" --regex --applies-to title"
+  }
+]

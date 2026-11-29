@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { check, findRun, formatReport, InputError, newRun, readLibrary } from './headline.mjs';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { ban, check, findRun, formatHistory, formatReport, history, InputError, newRun, readLibrary, record } from './headline.mjs';
 
 const USAGE = `Usage:
   cli.mjs check [file] [--json] [--year N] [--run ID] [--config FILE]
@@ -11,6 +13,14 @@ const USAGE = `Usage:
       --slug leaves that article out of the comparison.
   cli.mjs new-run <slug> [--config FILE]
       Create runs/YYYYMMDD-HHMMSS-<slug> and print its id.
+  cli.mjs record [file] [--run ID] [--config FILE]
+      Append one decision (JSON from a file or standard input) to the taste log.
+  cli.mjs ban "<phrase or regex>" [--regex] [--applies-to title|summary|both] [--label TEXT] [--note TEXT] [--config FILE]
+      Add a phrase to the house pattern list, so check warns on it.
+  cli.mjs history [--field title|summary] [--limit N] [--json] [--config FILE]
+      Print the most recent taste log entries, newest first.
+
+Without --config, headline.config.json in the current directory is used when it exists.
 `;
 
 function readJson(source, label) {
@@ -43,6 +53,14 @@ function loadLibrary(dir) {
   }
 }
 
+const USER_CONFIG = 'headline.config.json';
+
+function loadUserConfig(file) {
+  if (file) return readJson(file, 'Configuration file');
+  const local = path.join(process.cwd(), USER_CONFIG);
+  return existsSync(local) ? readJson(local, `Configuration file ${local}`) : undefined;
+}
+
 function main(argv) {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -55,6 +73,12 @@ function main(argv) {
       article: { type: 'string' },
       library: { type: 'string' },
       slug: { type: 'string' },
+      regex: { type: 'boolean', default: false },
+      'applies-to': { type: 'string' },
+      label: { type: 'string' },
+      note: { type: 'string' },
+      field: { type: 'string' },
+      limit: { type: 'string' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -63,10 +87,38 @@ function main(argv) {
     process.stdout.write(USAGE);
     return command ? 0 : 2;
   }
-  const config = values.config ? readJson(values.config, 'Configuration file') : undefined;
+  const config = loadUserConfig(values.config);
 
   if (command === 'new-run') {
     process.stdout.write(`${newRun(arg, { config })}\n`);
+    return 0;
+  }
+
+  if (command === 'record') {
+    const decision = arg && arg !== '-' ? readJson(arg, `Decision file ${arg}`) : readJson(0, 'Standard input');
+    const entry = record(decision, { config, runId: values.run });
+    process.stdout.write(`Recorded ${entry.field} decision for ${entry.slug} on ${entry.date}
+`);
+    return 0;
+  }
+
+  if (command === 'ban') {
+    const entry = ban(arg, { config, regex: values.regex, appliesTo: values['applies-to'], label: values.label, note: values.note });
+    process.stdout.write(`Banned ${entry.pattern} (${entry.appliesTo})
+`);
+    return 0;
+  }
+
+  if (command === 'history') {
+    let limit;
+    if (values.limit !== undefined) {
+      limit = Number(values.limit);
+      if (!Number.isInteger(limit)) throw new InputError(`--limit must be a whole number, got "${values.limit}"`);
+    }
+    const entries = history({ config, field: values.field, limit, onWarning: (m) => process.stderr.write(`${m}
+`) });
+    process.stdout.write(values.json ? `${JSON.stringify(entries, null, 2)}
+` : formatHistory(entries));
     return 0;
   }
 

@@ -7,6 +7,9 @@ Checks title and summary candidates from their text alone. Node 24, no installed
 ```
 node skills/headline/scripts/cli.mjs check [file] [--json] [--year N] [--run ID] [--config FILE] [--article FILE] [--library DIR] [--slug SLUG]
 node skills/headline/scripts/cli.mjs new-run <slug> [--config FILE]
+node skills/headline/scripts/cli.mjs record [file] [--run ID] [--config FILE]
+node skills/headline/scripts/cli.mjs ban "<phrase or regex>" [--regex] [--applies-to title|summary|both] [--label TEXT] [--note TEXT] [--config FILE]
+node skills/headline/scripts/cli.mjs history [--field title|summary] [--limit N] [--json] [--config FILE]
 ```
 
 - `check` reads a JSON array of candidates from a file, or from standard input when no file is given. Each candidate is `{ "id"?, "title"?, "summary"? }` with at least a title or a summary.
@@ -18,7 +21,35 @@ node skills/headline/scripts/cli.mjs new-run <slug> [--config FILE]
 - A check whose input is missing is skipped without a message.
 - `--run ID` writes `candidates.json`, `report.json` and `log.txt` into `<run folder>/headline/`.
 - `new-run <slug>` creates `runs/YYYYMMDD-HHMMSS-<slug>/` in local time and prints the id. `runs/` is ignored by git.
+- `record` reads one decision (see below) from a file, or from standard input when no file is given, adds the date and appends one line to the taste log, creating its folder if needed. With `--run ID` it appends the same line to `<run folder>/headline/decisions.jsonl`. It prints a one-line confirmation.
+- `ban` adds an entry to the house pattern file, creating the file if missing. Without `--regex` the phrase is escaped and wrapped in word boundaries where it starts or ends with a word character; with `--regex` it is used as written. `--applies-to` defaults to `both` and `--label` to the phrase. An invalid regular expression or a pattern already in the file is rejected. From then on `check` warns with `lint.house` on a candidate that matches.
+- `history` prints the most recent taste log entries, newest first (default `--limit 20`), optionally only for one `--field`. The plain form is one block per decision, meant to be read as examples:
+
+  ```
+  bluebubbles-errors | title | 2026-11-28
+  picked: Six BlueBubbles errors and their fixes
+  liked: BlueBubbles, fixed (short)
+  rejected: Fix 6 Errors (Proven Solutions) (stock phrase)
+  note: prefers plain nouns
+  ```
+
+  `--json` prints the entries as a JSON array. A missing log prints nothing and exits 0. A malformed line is skipped with a warning on standard error.
 - Exit status: 0 normally, 1 when any candidate has a `fail` finding, 2 for malformed input or configuration.
+
+## Decision shape
+
+```
+{
+  "slug": "article-slug",
+  "field": "title" | "summary",
+  "picked": "text" | null,
+  "rejected": [{ "text": "...", "reason": "..." }],
+  "liked": [{ "text": "...", "reason": "..." }],
+  "note": "..."
+}
+```
+
+`slug`, `field`, `picked` and `rejected` are required. `picked` is `null` when the session only collected reactions. `reason`, `liked` and `note` are optional. Unknown keys are rejected. The stored line is the decision with a `date` (`YYYY-MM-DD`) added in front.
 
 ## Entry function
 
@@ -34,6 +65,16 @@ Candidates and an options object go in, a report comes out. The context options 
 - `excludeSlug`: the slug to leave out of the library comparison.
 
 `readLibrary(dir)` and `parseFrontmatter(text)` are exported for callers that read files themselves.
+
+The taste operations take the same `config` override and explicit settings, and the CLI is a thin wrapper over them:
+
+```js
+import { record, ban, history, formatHistory } from './headline.mjs';
+record(decision, { config, runId, now });               // returns the stored entry
+ban(phrase, { config, regex, appliesTo, label, note }); // returns the new pattern entry
+history({ config, field, limit, onWarning });           // returns entries, newest first
+formatHistory(entries);                                 // the compact plain form
+```
 
 Report shape:
 
@@ -51,7 +92,7 @@ Report shape:
 
 ## Configuration
 
-Shipped defaults live in `skills/headline/config.default.json`. A file passed with `--config` (or the `config` option) overrides any subset of keys. Unknown keys, wrong types and an invalid `summary.openerPattern` are rejected with a message. A relative `runsDir` is resolved against the repository root.
+Shipped defaults live in `skills/headline/config.default.json`. A file passed with `--config` (or the `config` option) overrides any subset of keys. Without `--config`, the CLI looks for `headline.config.json` in the current working directory and uses it when present, so a site repository can point `tasteLog` and `patterns.house` at its own folder. Unknown keys, wrong types and an invalid `summary.openerPattern` are rejected with a message. A relative `runsDir` is resolved against the repository root.
 
 The `notes` object in the default file has one entry per setting, naming the research file it rests on or saying it is a house threshold. The title length thresholds apply to the title without the suffix, so 45 and 55 correspond to the research file's 60 and 70 character title tag bands with the 15 character suffix.
 
@@ -60,6 +101,7 @@ The `notes` object in the default file has one entry per setting, naming the res
 | `siteSuffix` | `" \| Stack Junkie"` | House value |
 | `siteName` | `Stack Junkie` | House value |
 | `runsDir` | `runs` | House value |
+| `tasteLog` | `taste/taste-log.jsonl` | House value. JSON Lines file written by `record`; `taste/` is ignored by git because the log holds personal preferences |
 | `title.infoChars` / `title.warnChars` | 45 / 55 | docs/research/rendering/2026-11-28-title-summary-rendering.md, check C1 |
 | `title.schemaMaxChars` | 200 | House threshold (content schema) |
 | `title.pixelFontSize` | 20 | Same file, section 2.2 and check C2. Estimate only, never warned on |
@@ -71,7 +113,8 @@ The `notes` object in the default file has one entry per setting, naming the res
 | `summary.openerPattern` | content-type openers | docs/research/summaries/2026-11-28-summaries-and-machine-tells.md |
 | `summary.titleOverlapMax` | 0.5 | Same file, title and summary overlap row |
 | `library.duplicateJaccardWarn` | 0.8 | House threshold |
-| `patterns.measured` / `patterns.house` / `patterns.count-only` | `skills/headline/patterns/<tier>.json` | House values. Relative paths resolve against the repository root; absolute paths may point anywhere |
+| `patterns.measured` / `patterns.count-only` | `skills/headline/patterns/<tier>.json` | House values. Relative paths resolve against the repository root; absolute paths may point anywhere |
+| `patterns.house` | `taste/house-patterns.json` | House value. Personal list, ignored by git; a missing file is an empty list |
 
 ## Checks
 
@@ -99,4 +142,5 @@ Content words are lowercase alphanumeric tokens with a small English stop list r
 
 ## Pattern lists
 
-Three JSON files under `skills/headline/patterns/`, each a list of `{ "label", "pattern", "appliesTo", "note" }`. `pattern` is a regular expression source matched case-insensitively; `appliesTo` is `title`, `summary` or `both`. `measured.json` holds rows backed by a measured study, `house.json` ships empty, and `count-only.json` holds catalog, opinion and high false positive rows. A hit means review, not rejection.
+Three JSON files under `skills/headline/patterns/`, each a list of `{ "label", "pattern", "appliesTo", "note" }`. `pattern` is a regular expression source matched case-insensitively; `appliesTo` is `title`, `summary` or `both`. `measured.json` holds rows backed by a measured study, the house list lives at the configured `patterns.house` path (default `taste/house-patterns.json`, created by `ban`), and `count-only.json` holds catalog, opinion and high false positive rows. A hit means review, not rejection.
+See `skills/headline/patterns/house.example.json` for the entry shape.

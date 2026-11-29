@@ -5,6 +5,7 @@ import { checkLibrary, checkNumbers, checkOverlap } from './context.mjs';
 import { lintField, loadPatterns } from './patterns.mjs';
 
 export { parseFrontmatter, readLibrary } from './library.mjs';
+export { ban, formatHistory, history, record } from './taste.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)).split(path.sep).join('/');
 export const DEFAULT_CONFIG_PATH = path.posix.join(HERE, '..', 'config.default.json');

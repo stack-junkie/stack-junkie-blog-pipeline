@@ -32,7 +32,7 @@ function readJson(source, label) {
   }
   try {
     // PowerShell pipes and some editors put a byte order mark first.
-    return JSON.parse(text.replace(/^FEFF/, ''));
+    return JSON.parse(text.replace(/^﻿/, ''));
   } catch (error) {
     throw new InputError(`${label} is not valid JSON: ${error.message}`);
   }

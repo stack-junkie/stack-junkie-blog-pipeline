@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,13 +18,14 @@ function fail(message) {
   return error;
 }
 
-function resolvePath(file) {
+export function resolvePath(file) {
   return path.isAbsolute(file) ? file : path.posix.join(REPO_ROOT, file.split(path.sep).join('/'));
 }
 
 /** Read one pattern file: a JSON list of { label, pattern, appliesTo, note }. */
 export function loadPatternFile(file, tier) {
   const resolved = resolvePath(file);
+  if (tier === 'house' && !existsSync(resolved)) return [];
   let list;
   try {
     list = JSON.parse(readFileSync(resolved, 'utf8'));

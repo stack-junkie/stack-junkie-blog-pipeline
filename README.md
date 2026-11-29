@@ -6,7 +6,7 @@ Agent skills and scripts for producing Stack Junkie articles. Each stage of the 
 
 | Module | Status | What it does |
 |---|---|---|
-| `headline` | In progress | Proposes article titles and summaries as a shortlist, checks each candidate with scripts, and learns from which ones get picked. |
+| `headline` | Working | Proposes article titles and summaries as a shortlist, checks each candidate with scripts, and learns from which ones get picked. |
 
 ## Layout
 

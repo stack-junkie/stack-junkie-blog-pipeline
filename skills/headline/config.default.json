@@ -1,0 +1,36 @@
+{
+  "siteSuffix": " | Stack Junkie",
+  "siteName": "Stack Junkie",
+  "runsDir": "runs",
+  "title": {
+    "infoChars": 45,
+    "warnChars": 55,
+    "schemaMaxChars": 200,
+    "pixelFontSize": 20,
+    "fillerOpeners": ["introducing", "understanding", "ultimate", "overview", "about"]
+  },
+  "summary": {
+    "warnMinChars": 70,
+    "infoMaxChars": 120,
+    "warnMaxChars": 160,
+    "schemaMaxChars": 500,
+    "pixelFontSize": 14,
+    "openerPattern": "^(this (article|guide|post|tutorial)\\b|in this (article|guide|post|tutorial)\\b|learn (how|about)\\b|discover\\b)"
+  },
+  "notes": {
+    "siteSuffix": "House value. The 15 character suffix is the site assumption stated at the top of docs/research/rendering/2026-11-28-title-summary-rendering.md.",
+    "siteName": "House value. Same site assumption as siteSuffix.",
+    "runsDir": "House value. Resolved against the repository root unless absolute. Runs hold unpublished drafts and are ignored by git.",
+    "title.infoChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C1 (a 60 character title tag, report) minus the 15 character suffix. Applies to the title without the suffix.",
+    "title.warnChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C1 (a 70 character title tag, warn; sections 1.12 and 1.13) minus the 15 character suffix. Applies to the title without the suffix.",
+    "title.schemaMaxChars": "House threshold: the content schema limit for a title.",
+    "title.pixelFontSize": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md section 2.2 and check C2. The 20 px size is an estimate with no first-party source; pixels are reported and never warned on.",
+    "title.fillerOpeners": "Rests on docs/research/titles/2026-11-28-title-evidence.md (filler opener stoplist).",
+    "summary.warnMinChars": "House threshold (project choice in check C12 of docs/research/rendering/2026-11-28-title-summary-rendering.md).",
+    "summary.infoMaxChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C12 and section 2.6 (mobile display drops after about 121 characters).",
+    "summary.warnMaxChars": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md check C12 and section 2.6 (desktop display peaks at 156 and drops after 165).",
+    "summary.schemaMaxChars": "House threshold: the content schema limit for a summary.",
+    "summary.pixelFontSize": "Rests on docs/research/rendering/2026-11-28-title-summary-rendering.md section 2.2 and check C13. Reported only, never warned on.",
+    "summary.openerPattern": "Rests on docs/research/summaries/2026-11-28-summaries-and-machine-tells.md (filler openers row, content-type openers, A1.6)."
+  }
+}

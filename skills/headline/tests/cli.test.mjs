@@ -160,3 +160,12 @@ test('check exits 2 when the article file or library directory cannot be read', 
   assert.equal(run(['check', '--article', path.join(FIXTURES, 'missing.mdx')], input).status, 2);
   assert.equal(run(['check', '--library', path.join(FIXTURES, 'missing-dir')], input).status, 2);
 });
+
+test('check accepts input that starts with a byte order mark', () => {
+  const result = spawnSync(process.execPath, [CLI, 'check', '--json'], {
+    input: '﻿[{"title":"OpenClaw on Windows with WSL2"}]',
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0);
+  assert.equal(JSON.parse(result.stdout).candidates.length, 1);
+});

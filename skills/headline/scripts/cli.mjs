@@ -31,7 +31,8 @@ function readJson(source, label) {
     throw new InputError(`Cannot read ${label}: ${error.message}`);
   }
   try {
-    return JSON.parse(text);
+    // PowerShell pipes and some editors put a byte order mark first.
+    return JSON.parse(text.replace(/^FEFF/, ''));
   } catch (error) {
     throw new InputError(`${label} is not valid JSON: ${error.message}`);
   }

@@ -57,6 +57,7 @@ node scripts/cli.mjs check candidates.json --article <article file> --library <f
 
 Rewrite and recheck until both hold:
 
+- Every candidate reads cold. Go through each one noun by noun as a stranger would, and for each ask "what is that?" and "about what?". A candidate that leaves either unanswered is rewritten.
 - No candidate has a `fail`.
 - Every remaining `warn` has a one-line reason you can give the user for keeping the candidate as written.
 
@@ -89,7 +90,8 @@ These hold for every article type.
 - Carry the point and the elements first. The rules below rank under that.
 - Deliver what it promises. Every count, fix, test and verdict in the title is in the article.
 - Name the thing the article is about: the tool, the game, the error or the task.
-- Stands alone. A reader who sees only the title knows what the thing is and what they get.
+- Reads **cold**. The reader has seen nothing but the title. Each noun in it is either a name they know or is explained by the words around it. A reference only the article explains, such as "my hook", "the 100%" or "ask me first", gets replaced with a plain description of what it is and what it was for.
+- Gives a reason to read: the problem the reader recognizes, and that the article has the way out.
 - Concrete nouns and active verbs, in the author's words.
 - Length follows content. Search results show roughly the first 45 to 55 characters, so put the name and the strongest element there when the wording allows, and tell the user where a long title gets cut.
 - Capitalize the way the site's most recent articles do.
